@@ -60,9 +60,12 @@ def _on(status, job, spot):
             spots = {*a.get("input_spots", {}).values(), *a.get("output_spots", {}).values()}
             if spot in spots:
                 spans.append((a["start"], a["end"]))
-        elif a["kind"] == "transport" and a["from_spot"] != a["to_spot"]:
-            if spot in (a["from_spot"], a["to_spot"]):
-                spans.append((a["start"], a["end"]))
+        elif (
+            a["kind"] == "transport"
+            and a["from_spot"] != a["to_spot"]
+            and spot in (a["from_spot"], a["to_spot"])
+        ):
+            spans.append((a["start"], a["end"]))
     return spans
 
 
