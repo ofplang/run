@@ -125,14 +125,25 @@ classifiers = [
 # `validate(..., expand=True)`, 0.1.3) so the runner runs exactly what was validated,
 # and 0.1.5 is where `validate()` takes an already-loaded document, which is what
 # gives the in-memory route a front door at all.
-# Upper bounds are deliberate. A sibling's minor version is where a
-# specification revision lands, and a revision may reject documents an earlier one
-# accepted: the 0.1 revision removed transform kinds and an output mode and renamed
-# a process marker. Without a cap, an already-published release of this package
-# would pick up the next such sibling and start refusing its own examples. The
-# bounds cannot protect what is already on PyPI without one, which is why they go
-# in now rather than at the first breakage.
-dependencies = ["PyYAML>=6.0", "ofplang-schedule>=0.20,<0.21", "ofplang-validate>=0.4,<0.5"]
+# No upper bound on `ofplang-validate`, and this is deliberate. A specification
+# revision lands in validate's minor version and may reject documents an earlier
+# one accepted, which is what an upper bound is for -- but a bound in a library
+# propagates into every resolution graph that holds this package. It would stop
+# anything depending on both this and a current validate until this package
+# released again with nothing in it to change, and the diamond that makes is not
+# this package's to impose. `ofp` and `labcode` are applications and keep their
+# bounds, which is where one protects someone: a published release of those would
+# otherwise pick up a revision that refuses its own examples, and only they know
+# which examples those are. Here the floor is the whole statement -- it names the
+# oldest validate whose behaviour this package assumes, and the front door's
+# verdict beyond that is the user's to choose by what they install.
+#
+# The floor moves only when this package needs something new, never because a
+# sibling released. That rule is older than this comment: `ofp` has stated it
+# since its own floors were written, and it is why this floor stayed at 0.4 when
+# validate 0.4.1 went out: nothing here needed it, and three siblings moving
+# together is not a reason for a fourth to move.
+dependencies = ["PyYAML>=6.0", "ofplang-schedule>=0.20.2,<0.21", "ofplang-validate>=0.4"]
 
 [project.urls]
 Homepage = "https://github.com/ofplang/run"
