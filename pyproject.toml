@@ -92,7 +92,9 @@ classifiers = [
 # rather than refusing the document that carries one, which every plan of a job
 # needing a refill does. Against an older one the first replan is refused, and a
 # refused replan stops every job of the run.
-# 🔴 The upper bound is a bound, not a floor. Each schedule minor from 0.9 to 0.12 had
+# 🔴 The upper bound on `ofplang-schedule` is gone as of 0.20.3; the paragraph just
+# above `dependencies` says why. What follows is why it was kept while it existed.
+# It was a bound, not a floor. Each schedule minor from 0.9 to 0.12 had
 # changed which *documents* a run may be given and nothing about what this runner does
 # with the ones it accepts: 0.10 refuses two jobs binding one boundary spot where it
 # used to warn and let the solve decide, and 0.12 names a stock that cannot last or
@@ -143,7 +145,19 @@ classifiers = [
 # since its own floors were written, and it is why this floor stayed at 0.4 when
 # validate 0.4.1 went out: nothing here needed it, and three siblings moving
 # together is not a reason for a fourth to move.
-dependencies = ["PyYAML>=6.0", "ofplang-schedule>=0.20.2,<0.21", "ofplang-validate>=0.4"]
+# No upper bound on `ofplang-schedule` either, for the reason given above for validate.
+# schedule 0.21.0 is what made the question concrete: its reader stopped holding v0's
+# rules and asks `ofplang-validate` for them instead (schedule design.md D72), so it
+# refuses a few documents 0.20 read past -- exactly the "which documents are accepted"
+# kind of change the bound further up was kept for. But that is a verdict on a document,
+# which this runner neither makes nor softens, and a bound here is paid by every
+# resolution graph holding this package: nothing could depend on both it and a current
+# schedule until this package released again with nothing in it to change. `ofp` and
+# `labcode` are applications and keep their bounds, which is where a bound protects
+# someone -- they know which documents must keep working, and this package does not.
+# The floor stays at 0.20.2: nothing here needs 0.21, and a sibling releasing is not a
+# reason for a floor to move.
+dependencies = ["PyYAML>=6.0", "ofplang-schedule>=0.20.2", "ofplang-validate>=0.4"]
 
 [project.urls]
 Homepage = "https://github.com/ofplang/run"
