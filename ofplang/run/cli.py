@@ -23,9 +23,12 @@ and maps outcomes to exit codes.
 
 `run` first runs the workflow through `ofplang-validate` as a one-shot front door
 (extension-tolerant) so a malformed workflow fails with clear diagnostics rather
-than being silently mis-run; the runner library itself trusts its input, and the
-per-tick replans never re-validate. Pass `--no-validate` to skip this (e.g. when
-already validated upstream). A separate capability gate — always on — then rejects
+than being silently mis-run. The runner library itself trusts its input; the
+scheduler it calls does not. From ofplang-schedule 0.21.0 the scheduler's reader
+asks validate for v0 conformance and keeps the findings it answers with, and this
+runner hands it the workflow on every replan tick -- so `--no-validate` skips this
+front door, not validation itself. Pass it when already validated upstream.
+A separate capability gate — always on — then rejects
 valid v0 that uses a feature the runner does not support (generic processes,
 `$import`) as a clean usage error. `replay` takes a plan, not a workflow, so it is
 not front-door validated here.

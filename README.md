@@ -179,8 +179,10 @@ the sibling [`ofplang-schedule`](https://pypi.org/project/ofplang-schedule/) tha
 [`ofplang-validate`](https://pypi.org/project/ofplang-validate/) used by the shared
 front door (`ofplang.run.front_door_check`), which validates a workflow file *or* an
 already-loaded workflow document, so an embedding caller holding one in memory is
-checked the same way a CLI is. The runner *library* never imports validate (and the
-replans never re-validate), so it stays a one-shot front door.
+checked the same way a CLI is. The runner *library* never imports validate itself, but
+it is no longer the only place a workflow meets it: from `ofplang-schedule` 0.21.0 the
+scheduler's reader asks validate for v0 conformance, and this runner hands it the
+workflow on every replan tick -- one `validate()` pass each.
 
 **Who checks what.** Across the toolchain there are three kinds of check and one owner
 for each. Whether a workflow is **valid v0** is `ofplang-validate`'s alone, asked once
@@ -189,12 +191,13 @@ and arms stated or left to be decided during the run, the boundary bindings -- i
 `ofplang-schedule`'s. Whether the
 **values** are right at run time -- a value's type, a contract, an `each` length only a
 value shows, a backend that returned every output -- is this runner's, being the only
-one that sees values. Neither the scheduler nor the runner re-validates; both read the
-workflow assuming it is valid v0, and refuse only where their own reading would
-otherwise drop or make up a value (an input with no source, a final output with no
-source), answering with the code validate gives the same document where there is one.
-That is what a run without validation (`--no-validate`, `validate=False`) can still
-rely on.
+one that sees values. This runner never re-validates. The scheduler's reader does ask
+validate (`ofplang-schedule` 0.21.0, its design.md D72) and keeps the findings whose
+code it answers with -- the ones naming something its own reading would otherwise drop
+or make up: an input with no source, a final output with no source. So the code it
+gives is validate's own, and it cannot refuse a document the front door accepts. Both
+still read the workflow assuming it is valid v0. That is what a run without validation
+(`--no-validate`, `validate=False`) can still rely on.
 
 For development, install editable with the test extra from a clone:
 
